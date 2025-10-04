@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%- title %></title>
+    <!-- Materialize CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        .auth-container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .nav-wrapper {
+            padding: 0 20px;
+        }
+        .page-footer {
+            padding-top: 0;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="blue darken-3">
+        <div class="nav-wrapper">
+            <a href="/" class="brand-logo">Express Auth</a>
+            <a href="#" data-target="mobile-nav" class="sidenav-trigger"><i class="material-icons">menu</i></a>
+            <ul class="right hide-on-med-and-down" id="nav-mobile">
+                <% if (user) { %>
+                    <li><a href="/profile">Mi Perfil</a></li>
+                    <% if (user.roles.includes('admin')) { %>
+                        <li><a href="/admin/dashboard">Admin Dashboard</a></li>
+                    <% } %>
+                    <li><a href="/dashboard">Dashboard</a></li>
+                    <li><a href="#" onclick="logout()">Cerrar Sesión</a></li>
+                <% } else { %>
+                    <li><a href="/signin">Iniciar Sesión</a></li>
+                    <li><a href="/signup">Registrarse</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <ul class="sidenav" id="mobile-nav">
+        <% if (user) { %>
+            <li><a href="/profile">Mi Perfil</a></li>
+            <% if (user.roles.includes('admin')) { %>
+                <li><a href="/admin/dashboard">Admin Dashboard</a></li>
+            <% } %>
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="#" onclick="logout()">Cerrar Sesión</a></li>
+        <% } else { %>
+            <li><a href="/signin">Iniciar Sesión</a></li>
+            <li><a href="/signup">Registrarse</a></li>
+        <% } %>
+    </ul>
+
+    <!-- Main Content -->
+    <main class="container">
+        <%- body %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="page-footer blue darken-3">
+        <div class="footer-copyright">
+            <div class="container">
+                © 2025 Express Auth
+            </div>
+        </div>
+    </footer>
+
+    <!-- Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <!-- Custom JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize Materialize components
+            M.Sidenav.init(document.querySelectorAll('.sidenav'));
+            M.updateTextFields();
+            M.AutoInit();
+        });
+
+        function logout() {
+            sessionStorage.removeItem('token');
+            window.location.href = '/signin';
+        }
+    </script>
+    <%- typeof script !== 'undefined' ? script : '' %>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<%- contentFor('body') %>
+<div class="row">
+    <div class="col s12">
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">Dashboard de Administrador</span>
+                <div class="row">
+                    <div class="col s12">
+                        <table class="striped responsive-table">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Email</th>
+                                    <th>Teléfono</th>
+                                    <th>Edad</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table">
+                                <!-- La tabla se llenará dinámicamente -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Estructura -->
+<div id="user-modal" class="modal modal-fixed-footer">
+    <div class="modal-content">
+        <h4>Detalles del Usuario</h4>
+        <div id="user-details">
+            <!-- Los detalles se llenarán dinámicamente -->
+        </div>
+    </div>
+    <div class="modal-footer">
+        <a href="#!" class="modal-close waves-effect waves-green btn-flat">Cerrar</a>
+    </div>
+</div>
+
+<%- contentFor('script') %>
+<script>
+let usersTable;
+let userModal;
+
+async function loadUsers() {
+    try {
+        const response = await fetch('/api/users', {
+            headers: {
+                'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const users = await response.json();
+            const tbody = document.getElementById('users-table');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                const createdAt = new Date(user.createdAt).toLocaleDateString();
+                
+                row.innerHTML = `
+                    <td>${user.name} ${user.lastName}</td>
+                    <td>${user.email}</td>
+                    <td>${user.phoneNumber}</td>
+                    <td>${user.age} años</td>
+                    <td>${createdAt}</td>
+                    <td>
+                        <button class="btn-small waves-effect waves-light blue darken-3" onclick="showUserDetails('${user._id}')">
+                            <i class="material-icons">visibility</i>
+                        </button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        } else {
+            M.toast({html: 'Error al cargar los usuarios', classes: 'red'});
+        }
+    } catch (error) {
+        M.toast({html: 'Error de conexión', classes: 'red'});
+    }
+}
+
+async function showUserDetails(userId) {
+    try {
+        const response = await fetch(`/api/users/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const user = await response.json();
+            const detailsDiv = document.getElementById('user-details');
+            const createdAt = new Date(user.createdAt).toLocaleDateString();
+            const birthdate = new Date(user.birthdate).toLocaleDateString();
+            
+            detailsDiv.innerHTML = `
+                <div class="row">
+                    <div class="col s12">
+                        <ul class="collection">
+                            <li class="collection-item">Nombre: ${user.name} ${user.lastName}</li>
+                            <li class="collection-item">Email: ${user.email}</li>
+                            <li class="collection-item">Teléfono: ${user.phoneNumber}</li>
+                            <li class="collection-item">Dirección: ${user.address || 'No especificada'}</li>
+                            <li class="collection-item">Fecha de Nacimiento: ${birthdate}</li>
+                            <li class="collection-item">Edad: ${user.age} años</li>
+                            <li class="collection-item">Fecha de Registro: ${createdAt}</li>
+                            <li class="collection-item">Roles: ${user.roles.join(', ')}</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            userModal.open();
+        } else {
+            M.toast({html: 'Error al cargar los detalles del usuario', classes: 'red'});
+        }
+    } catch (error) {
+        M.toast({html: 'Error de conexión', classes: 'red'});
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    userModal = M.Modal.init(document.getElementById('user-modal'));
+    loadUsers();
+});
+</script>

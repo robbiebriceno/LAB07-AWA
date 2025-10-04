@@ -1,0 +1,132 @@
+<%- contentFor('body') %>
+<div class="row">
+    <div class="col s12 m8 offset-m2">
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">Mi Perfil</span>
+                <form id="profile-form">
+                    <div class="row">
+                        <div class="input-field col s12 m6">
+                            <i class="material-icons prefix">person</i>
+                            <input id="name" type="text" class="validate" required>
+                            <label for="name">Nombre</label>
+                        </div>
+                        <div class="input-field col s12 m6">
+                            <i class="material-icons prefix">person</i>
+                            <input id="lastName" type="text" class="validate" required>
+                            <label for="lastName">Apellido</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-field col s12">
+                            <i class="material-icons prefix">email</i>
+                            <input id="email" type="email" class="validate" required disabled>
+                            <label for="email">Correo Electrónico</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-field col s12 m6">
+                            <i class="material-icons prefix">phone</i>
+                            <input id="phoneNumber" type="tel" class="validate" required>
+                            <label for="phoneNumber">Teléfono</label>
+                        </div>
+                        <div class="input-field col s12 m6">
+                            <i class="material-icons prefix">cake</i>
+                            <input id="birthdate" type="date" class="validate" required>
+                            <label for="birthdate">Fecha de Nacimiento</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-field col s12">
+                            <i class="material-icons prefix">home</i>
+                            <input id="address" type="text" class="validate">
+                            <label for="address">Dirección</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-field col s12">
+                            <i class="material-icons prefix">image</i>
+                            <input id="url_profile" type="url" class="validate">
+                            <label for="url_profile">URL de Perfil</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col s12 center-align">
+                            <button class="btn waves-effect waves-light blue darken-3" type="submit">
+                                Actualizar Perfil
+                                <i class="material-icons right">save</i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- contentFor('script') %>
+<script>
+// Cargar datos del usuario
+async function loadUserData() {
+    try {
+        const response = await fetch('/api/users/me', {
+            headers: {
+                'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+            }
+        });
+        
+        if (response.ok) {
+            const user = await response.json();
+            document.getElementById('name').value = user.name;
+            document.getElementById('lastName').value = user.lastName;
+            document.getElementById('email').value = user.email;
+            document.getElementById('phoneNumber').value = user.phoneNumber;
+            document.getElementById('birthdate').value = user.birthdate.split('T')[0];
+            document.getElementById('address').value = user.address;
+            document.getElementById('url_profile').value = user.url_profile;
+            
+            // Actualizar las etiquetas de Materialize
+            M.updateTextFields();
+        } else {
+            M.toast({html: 'Error al cargar los datos', classes: 'red'});
+        }
+    } catch (error) {
+        M.toast({html: 'Error de conexión', classes: 'red'});
+    }
+}
+
+// Actualizar perfil
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    try {
+        const response = await fetch('/api/users/me', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${sessionStorage.getItem('token')}`
+            },
+            body: JSON.stringify({
+                name: document.getElementById('name').value,
+                lastName: document.getElementById('lastName').value,
+                phoneNumber: document.getElementById('phoneNumber').value,
+                birthdate: document.getElementById('birthdate').value,
+                address: document.getElementById('address').value,
+                url_profile: document.getElementById('url_profile').value
+            })
+        });
+
+        if (response.ok) {
+            M.toast({html: 'Perfil actualizado exitosamente', classes: 'green'});
+        } else {
+            const data = await response.json();
+            M.toast({html: data.message || 'Error al actualizar el perfil', classes: 'red'});
+        }
+    } catch (error) {
+        M.toast({html: 'Error de conexión', classes: 'red'});
+    }
+});
+
+// Cargar datos al iniciar
+document.addEventListener('DOMContentLoaded', loadUserData);
+</script>
